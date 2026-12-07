@@ -81,7 +81,7 @@ export default function WishlistView({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD1E4] bg-white px-3.5 py-2 text-xs font-bold text-[#7A4B63] transition hover:border-[#FF1F7A] hover:text-[#D91468] cursor-pointer"
             >
               <Pencil className="h-3.5 w-3.5" />
-              <span>Editar perfil</span>
+              <span>Cambiar nombre / notas</span>
             </button>
             <button
               type="button"

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Database, Heart } from 'lucide-react';
+import { Database, Heart, Sparkles, ChevronRight } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import HeroHeader from './components/HeroHeader';
 import ParticipantList from './components/ParticipantList';
 import ParticipantModal from './components/ParticipantModal';
 import WishlistView from './components/WishlistView';
+import SorteoView from './components/SorteoView';
 import GiftModal from './components/GiftModal';
 import ConfirmModal from './components/ConfirmModal';
 import ImageLightbox from './components/ImageLightbox';
@@ -16,6 +17,7 @@ export default function App() {
   const [search, setSearch] = useState('');
 
   const [selectedParticipant, setSelectedParticipant] = useState(null);
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'wishlist' | 'sorteo'
   const [gifts, setGifts] = useState([]);
   const [loadingGifts, setLoadingGifts] = useState(false);
 
@@ -96,8 +98,11 @@ export default function App() {
         const found = list.find((item) => item.id === targetId);
         if (found) {
           setSelectedParticipant(found);
+          setViewMode('wishlist');
           fetchGifts(found.id);
         }
+      } else if (params.get('vista') === 'sorteo') {
+        setViewMode('sorteo');
       }
     });
     return () => {
@@ -107,18 +112,45 @@ export default function App() {
 
   const openParticipant = (person) => {
     setSelectedParticipant(person);
+    setViewMode('wishlist');
     fetchGifts(person.id);
     const url = new URL(window.location.href);
     url.searchParams.set('p', person.id);
+    url.searchParams.delete('vista');
+    window.history.replaceState({}, '', url.toString());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openParticipantById = async (participantId) => {
+    let target = participants.find((p) => p.id === participantId);
+    if (!target) {
+      const fresh = await fetchParticipants();
+      target = fresh.find((p) => p.id === participantId);
+    }
+    if (target) {
+      openParticipant(target);
+    } else {
+      showToast('No se encontró la lista de esa persona.', 'error');
+    }
+  };
+
+  const openSorteo = () => {
+    setSelectedParticipant(null);
+    setViewMode('sorteo');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('p');
+    url.searchParams.set('vista', 'sorteo');
     window.history.replaceState({}, '', url.toString());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const goBackHome = () => {
     setSelectedParticipant(null);
+    setViewMode('list');
     setGifts([]);
     const url = new URL(window.location.href);
     url.searchParams.delete('p');
+    url.searchParams.delete('vista');
     window.history.replaceState({}, '', url.toString());
     fetchParticipants();
   };
@@ -314,7 +346,14 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...`}
               </p>
             </div>
           </section>
-        ) : selectedParticipant ? (
+        ) : viewMode === 'sorteo' ? (
+          <SorteoView
+            onBack={goBackHome}
+            onOpenWishlistById={openParticipantById}
+            participantCount={participants.length}
+            showToast={showToast}
+          />
+        ) : viewMode === 'wishlist' && selectedParticipant ? (
           <WishlistView
             participant={selectedParticipant}
             gifts={gifts}
@@ -338,17 +377,49 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...`}
             onPreviewImage={(url, title) => setLightbox({ url, title })}
           />
         ) : (
-          <ParticipantList
-            participants={participants}
-            search={search}
-            onSearchChange={setSearch}
-            onAddParticipant={() => {
-              setEditingParticipant(null);
-              setParticipantModalOpen(true);
-            }}
-            onSelectParticipant={openParticipant}
-            loading={loadingParticipants}
-          />
+          <>
+            {/* Banner destacado para ir al Sorteo */}
+            <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+              <button
+                type="button"
+                onClick={openSorteo}
+                className="group flex w-full items-center justify-between gap-4 rounded-3xl border-2 border-[#FFB8D6] bg-gradient-to-r from-[#FFF0F6] via-white to-[#FFF0F6] p-4 text-left shadow-sm transition hover:border-[#FF1F7A] hover:shadow-md cursor-pointer sm:px-6 sm:py-5"
+              >
+                <div className="flex items-center gap-3.5 sm:gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FF1F7A] text-white shadow-md shadow-pink-500/25">
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#D91468]">
+                      Sorteo Secreto
+                    </p>
+                    <h2 className="font-serif-ripley text-lg font-bold text-[#2D1422] sm:text-xl">
+                      Descubrir a mi Amigo Secreto
+                    </h2>
+                    <p className="text-xs text-[#7A4B63] sm:text-sm">
+                      Toca tu nombre y abre tu sobre privado (sin repetidos ni spoilers).
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-2xl bg-[#FF1F7A] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition group-hover:bg-[#E0166A] sm:px-4 sm:py-2.5 sm:text-sm">
+                  <span>Entrar</span>
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </button>
+            </div>
+
+            <ParticipantList
+              participants={participants}
+              search={search}
+              onSearchChange={setSearch}
+              onAddParticipant={() => {
+                setEditingParticipant(null);
+                setParticipantModalOpen(true);
+              }}
+              onSelectParticipant={openParticipant}
+              loading={loadingParticipants}
+            />
+          </>
         )}
       </main>
 
