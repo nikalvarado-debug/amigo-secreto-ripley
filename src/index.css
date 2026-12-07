@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-serif-ripley {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Patrón diagonal "ME FASCINA" estilo Ripley */
+.bg-me-fascina {
+  background-color: #ff1f7a;
+  background-image:
+    linear-gradient(135deg, rgba(255, 31, 122, 0.94) 0%, rgba(226, 20, 108, 0.96) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120'%3E%3Cg transform='rotate(-22 110 60)' fill='%23ffffff' fill-opacity='0.18' font-family='sans-serif' font-weight='800' font-size='15' letter-spacing='1.5'%3E%3Ctext x='-20' y='28'%3EME FASCINA  ME FASCINA%3C/text%3E%3Ctext x='-45' y='62'%3EFASCINA  ME FASCINA  ME%3C/text%3E%3Ctext x='-10' y='96'%3EME FASCINA  ME FASCINA%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-blend-mode: overlay;
+}
+
+/* Franja decorativa festiva rosada/roja inspirada en la tarjeta navideña */
+.ripley-stripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #ff1f7a 0px,
+    #ff1f7a 18px,
+    #ff8cc6 18px,
+    #ff8cc6 36px,
+    #e11d48 36px,
+    #e11d48 54px,
+    #ffb3d9 54px,
+    #ffb3d9 72px
+  );
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 2.8s ease-in-out infinite;
+}
